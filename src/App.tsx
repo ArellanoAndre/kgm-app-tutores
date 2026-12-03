@@ -13,8 +13,9 @@ import {
 } from './modules/auth/authServicio'
 
 import ConsultaConducta from './modules/conducta/pages/ConsultaConducta'
+import VerKardex from './modules/kardex/pages/VerKardex'
 
-type VistaPortal = 'alumnos' | 'calificaciones' | 'conducta'
+type VistaPortal = 'alumnos' | 'calificaciones' | 'conducta' | 'kardex'
 
 function App() {
   const [sesion, setSesion] = useState<SesionUsuario | null>(null)
@@ -39,6 +40,8 @@ function App() {
                 'Este portal es exclusivo para cuentas de tutor. No se pudo cerrar la sesión anterior; inténtalo de nuevo.',
               )
             }
+
+  function irAKardex() { setVista('kardex') }
             return
           }
           if (vigente) {
@@ -147,10 +150,13 @@ function App() {
           alumnoInicialId={estudianteSeleccionado?.id ?? null}
           onSesionExpirada={invalidarSesion}
         />
+      ) : vista === 'kardex' ? (
+        <VerKardex alumnoId={estudianteSeleccionado?.id ?? 0} onVolver={() => setVista('alumnos')} onSesionExpirada={invalidarSesion} />
       ) : vista === 'calificaciones' ? (
         <ConsultaCalificaciones
           alumnoInicialId={estudianteSeleccionado?.id ?? null}
           onSesionExpirada={invalidarSesion}
+            onVerKardex={irAKardex}
         />
       ) : estudianteSeleccionado ? (
         <InformacionAlumno
