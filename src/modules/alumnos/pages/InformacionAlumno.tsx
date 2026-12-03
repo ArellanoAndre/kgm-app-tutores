@@ -1,9 +1,9 @@
-import { alumnoMock } from '../data/alumnoMock'
+import type { EstudianteVinculado } from '../data/alumnoMock'
 import '../styles/informacion-alumno.css'
 
-interface Campo {
-  etiqueta: string
-  valor: string
+interface InformacionAlumnoProps {
+  alumno: EstudianteVinculado
+  onVolver: () => void
 }
 
 function TarjetaDatos({
@@ -11,7 +11,7 @@ function TarjetaDatos({
   campos,
 }: {
   titulo: string
-  campos: Campo[]
+  campos: EstudianteVinculado['datosPersonales']
 }) {
   return (
     <section className="ia-card">
@@ -29,9 +29,10 @@ function TarjetaDatos({
   )
 }
 
-export default function InformacionAlumno() {
-  const alumno = alumnoMock
-
+export default function InformacionAlumno({
+  alumno,
+  onVolver,
+}: InformacionAlumnoProps) {
   return (
     <div className="informacion-alumno">
       <div className="ia-heading">
@@ -111,7 +112,7 @@ export default function InformacionAlumno() {
       </div>
 
       <footer className="ia-footer">
-        <button className="ia-button secondary" disabled>
+        <button className="ia-button secondary" onClick={onVolver}>
           Volver
         </button>
 

@@ -3,12 +3,12 @@ import './PortalLayout.css'
 
 interface PortalLayoutProps {
   children: ReactNode
-  moduloActivo: string
+  onIrAMisHijos: () => void
 }
 
 export default function PortalLayout({
   children,
-  moduloActivo,
+  onIrAMisHijos,
 }: PortalLayoutProps) {
   return (
     <div className="portal-layout">
@@ -37,15 +37,12 @@ export default function PortalLayout({
           PORTAL DE PADRES
         </div>
 
-        <nav className="portal-menu" aria-label="Modulos del portal">
+        <nav className="portal-menu" aria-label="Módulos del portal">
           <button
             type="button"
-            aria-current={moduloActivo === 'informacion' ? 'page' : undefined}
-            className={
-              moduloActivo === 'informacion'
-                ? 'portal-menu-item activo'
-                : 'portal-menu-item'
-            }
+            aria-current="page"
+            className="portal-menu-item activo"
+            onClick={onIrAMisHijos}
           >
             <svg
               width="18"
@@ -58,10 +55,11 @@ export default function PortalLayout({
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M7 3v4M17 3v4M3 10h18" />
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
-            Información
+            Mis hijos
           </button>
         </nav>
       </aside>
