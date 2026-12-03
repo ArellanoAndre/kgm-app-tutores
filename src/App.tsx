@@ -4,6 +4,7 @@ import InformacionAlumno from './modules/alumnos/pages/InformacionAlumno'
 import MisHijos from './modules/alumnos/pages/MisHijos'
 import type { EstudianteVinculado } from './modules/alumnos/types'
 import InicioSesion from './modules/auth/InicioSesion'
+import ConsultaCalificaciones from './modules/calificaciones/pages/ConsultaCalificaciones'
 import {
   cerrarSesionUsuario,
   iniciarSesionUsuario,
@@ -11,10 +12,13 @@ import {
   type SesionUsuario,
 } from './modules/auth/authServicio'
 
+type VistaPortal = 'alumnos' | 'calificaciones'
+
 function App() {
   const [sesion, setSesion] = useState<SesionUsuario | null>(null)
   const [restaurandoSesion, setRestaurandoSesion] = useState(true)
   const [mensajeSesion, setMensajeSesion] = useState('')
+  const [vista, setVista] = useState<VistaPortal>('alumnos')
   const [autoSeleccionarUnico, setAutoSeleccionarUnico] = useState(true)
   const [estudianteSeleccionado, setEstudianteSeleccionado] =
     useState<EstudianteVinculado | null>(null)
@@ -73,6 +77,7 @@ function App() {
       throw new Error('Este portal es exclusivo para cuentas de tutor.')
     }
     setSesion(usuario)
+    setVista('alumnos')
     setAutoSeleccionarUnico(true)
     setEstudianteSeleccionado(null)
   }
@@ -81,6 +86,7 @@ function App() {
     try {
       await cerrarSesionUsuario()
       setSesion(null)
+      setVista('alumnos')
       setAutoSeleccionarUnico(true)
       setEstudianteSeleccionado(null)
       setMensajeSesion('')
@@ -95,13 +101,19 @@ function App() {
 
   const invalidarSesion = useCallback(() => {
     setSesion(null)
+    setVista('alumnos')
     setEstudianteSeleccionado(null)
     setMensajeSesion('La sesión expiró. Inicia sesión de nuevo.')
   }, [])
 
   function volverAMisHijos() {
+    setVista('alumnos')
     setEstudianteSeleccionado(null)
     setAutoSeleccionarUnico(false)
+  }
+
+  function irACalificaciones() {
+    setVista('calificaciones')
   }
 
   if (restaurandoSesion) {
@@ -122,10 +134,17 @@ function App() {
     <PortalLayout
       mensaje={mensajeSesion}
       onCerrarSesion={cerrarSesion}
+      onIrACalificaciones={irACalificaciones}
       onIrAMisHijos={volverAMisHijos}
       usuario={sesion}
+      vistaActiva={vista}
     >
-      {estudianteSeleccionado ? (
+      {vista === 'calificaciones' ? (
+        <ConsultaCalificaciones
+          alumnoInicialId={estudianteSeleccionado?.id ?? null}
+          onSesionExpirada={invalidarSesion}
+        />
+      ) : estudianteSeleccionado ? (
         <InformacionAlumno
           alumnoId={estudianteSeleccionado.id}
           onVolver={volverAMisHijos}

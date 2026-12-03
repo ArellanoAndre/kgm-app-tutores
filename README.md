@@ -15,7 +15,7 @@ npm run dev
 
 El portal queda en `http://localhost:5174`, también cuando se ejecuta directamente, para coexistir con `kgm-app` en `5173`.
 
-El login usa `POST /auth/login`; las sesiones se restauran con `POST /auth/refresh` y se cierran con `POST /auth/logout`. El access token solo vive en memoria y el refresh token se transporta en una cookie HttpOnly. La lista y el detalle se consultan desde `GET /tutores/me/alumnos` y `GET /tutores/me/alumnos/:alumnoId`; el API valida que cada estudiante esté vinculado al tutor autenticado.
+El login usa `POST /auth/login`; las sesiones se restauran con `POST /auth/refresh` y se cierran con `POST /auth/logout`. El access token solo vive en memoria y el refresh token se transporta en una cookie HttpOnly. La lista y el detalle se consultan desde `GET /tutores/me/alumnos` y `GET /tutores/me/alumnos/:alumnoId`; el API valida que cada estudiante esté vinculado al tutor autenticado. La consulta de calificaciones usa `GET /tutores/me/alumnos/:alumnoId/calificaciones/opciones` y `GET /tutores/me/alumnos/:alumnoId/calificaciones?cicloId=<id>&numeroPeriodo=<numero>`.
 
 ## Vercel
 

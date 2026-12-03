@@ -70,10 +70,25 @@
   cursor: pointer;
 }
 
+.portal-menu-item:hover {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+.portal-menu-item:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
 .portal-menu-item.activo {
   background: #eaf2fc;
   color: #2563eb;
   font-weight: 500;
+}
+
+.portal-menu-item.activo:hover {
+  background: #eaf2fc;
+  color: #2563eb;
 }
 
 .portal-main {
