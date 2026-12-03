@@ -1,23 +1,40 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import type { SesionUsuario } from '../../modules/auth/authServicio'
+import DialogoPerfil from './DialogoPerfil'
 import './PortalLayout.css'
 
 interface PortalLayoutProps {
   children: ReactNode
+  mensaje?: string
+  onCerrarSesion: () => Promise<void>
   onIrAMisHijos: () => void
+  usuario: SesionUsuario
 }
 
 export default function PortalLayout({
   children,
+  mensaje,
+  onCerrarSesion,
   onIrAMisHijos,
+  usuario,
 }: PortalLayoutProps) {
+  const [perfilAbierto, setPerfilAbierto] = useState(false)
+  const iniciales = usuario.nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0])
+    .join('')
+    .toLocaleUpperCase()
+
   return (
     <div className="portal-layout">
       <aside className="portal-sidebar">
         <div className="portal-brand">
           <div className="portal-logo">
             <svg
-              width="19"
-              height="19"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -26,8 +43,11 @@ export default function PortalLayout({
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="M12 7v14" />
-              <path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z" />
+              <path
+                d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5v-16Z"
+                strokeWidth="1.8"
+              />
+              <path d="M5 6v15M9 7h7M9 11h7" strokeWidth="1.8" />
             </svg>
           </div>
           <strong>KGM</strong>
@@ -112,13 +132,35 @@ export default function PortalLayout({
               </svg>
             </button>
 
-            <div className="portal-avatar" title="Juan García">
-              JG
-            </div>
+            <button
+              aria-label={`Perfil de ${usuario.nombre}`}
+              className="portal-avatar"
+              onClick={() => setPerfilAbierto(true)}
+              title={usuario.nombre}
+              type="button"
+            >
+              {usuario.foto ? (
+                <img alt="" src={usuario.foto} />
+              ) : (
+                iniciales
+              )}
+            </button>
           </div>
+          {perfilAbierto && (
+            <DialogoPerfil
+              alCerrar={() => setPerfilAbierto(false)}
+              alCerrarSesion={onCerrarSesion}
+              usuario={usuario}
+            />
+          )}
         </header>
 
         <main className="portal-content">
+          {mensaje && (
+            <p className="portal-message" role="alert">
+              {mensaje}
+            </p>
+          )}
           {children}
         </main>
       </div>

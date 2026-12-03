@@ -1,5 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { estudiantesVinculadosMock, type EstudianteVinculado } from '../data/alumnoMock'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ErrorApi } from '../../auth/authServicio'
+import { listarEstudiantesVinculados } from '../services/alumnosVinculadosServicio'
+import type { EstudianteVinculado } from '../types'
 import '../styles/mis-hijos.css'
 
 interface Filtros {
@@ -10,7 +12,9 @@ interface Filtros {
 }
 
 interface MisHijosProps {
+  autoSeleccionarUnico: boolean
   onSeleccionarEstudiante: (estudiante: EstudianteVinculado) => void
+  onSesionExpirada: () => void
 }
 
 const filtrosIniciales: Filtros = {
@@ -20,14 +24,65 @@ const filtrosIniciales: Filtros = {
   estado: '',
 }
 
+function mostrarActualizacion(fecha: string | null): string {
+  if (!fecha) return 'Sin fecha de actualización'
+  const valor = new Date(fecha)
+  if (Number.isNaN(valor.getTime())) return 'Sin fecha de actualización'
+  return new Intl.DateTimeFormat('es-MX', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(valor)
+}
+
 export default function MisHijos({
+  autoSeleccionarUnico,
   onSeleccionarEstudiante,
+  onSesionExpirada,
 }: MisHijosProps) {
   const [filtros, setFiltros] = useState(filtrosIniciales)
   const [filtrosAplicados, setFiltrosAplicados] = useState(filtrosIniciales)
+  const [estudiantes, setEstudiantes] = useState<EstudianteVinculado[]>([])
+  const [cargando, setCargando] = useState(true)
+  const [errorCarga, setErrorCarga] = useState('')
   const [aviso, setAviso] = useState('')
+  const [intentoCarga, setIntentoCarga] = useState(0)
 
-  const estudiantes = estudiantesVinculadosMock.filter((estudiante) => {
+  useEffect(() => {
+    let vigente = true
+    listarEstudiantesVinculados()
+      .then((resultado) => {
+        if (!vigente) return
+        setEstudiantes(resultado)
+        if (autoSeleccionarUnico && resultado.length === 1) {
+          onSeleccionarEstudiante(resultado[0])
+        }
+      })
+      .catch((error: unknown) => {
+        if (!vigente) return
+        if (error instanceof ErrorApi && error.status === 401) {
+          onSesionExpirada()
+        }
+        setErrorCarga(
+          error instanceof Error
+            ? error.message
+            : 'No fue posible obtener los estudiantes vinculados.',
+        )
+      })
+      .finally(() => {
+        if (vigente) setCargando(false)
+      })
+
+    return () => {
+      vigente = false
+    }
+  }, [
+    autoSeleccionarUnico,
+    intentoCarga,
+    onSeleccionarEstudiante,
+    onSesionExpirada,
+  ])
+
+  const estudiantesFiltrados = estudiantes.filter((estudiante) => {
     const busqueda = filtrosAplicados.busqueda.trim().toLocaleLowerCase()
     const coincideBusqueda =
       estudiante.nombre.toLocaleLowerCase().includes(busqueda) ||
@@ -41,9 +96,31 @@ export default function MisHijos({
     )
   })
 
+  const grados = [
+    ...new Set(
+      estudiantes
+        .map(({ grado }) => grado)
+        .filter((grado): grado is string => grado !== null),
+    ),
+  ]
+  const grupos = [
+    ...new Set(
+      estudiantes
+        .map(({ grupo }) => grupo)
+        .filter((grupo): grupo is string => grupo !== null),
+    ),
+  ]
+  const estados = [...new Set(estudiantes.map(({ estado }) => estado))]
+
   function aplicarFiltros(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFiltrosAplicados(filtros)
+  }
+
+  function reintentarCarga() {
+    setCargando(true)
+    setErrorCarga('')
+    setIntentoCarga((valor) => valor + 1)
   }
 
   return (
@@ -58,7 +135,7 @@ export default function MisHijos({
           className="mh-link-button"
           type="button"
           onClick={() =>
-            setAviso('La vinculación de estudiantes estará disponible al conectar el backend.')
+            setAviso('La vinculación de estudiantes es administrada por la institución.')
           }
         >
           <svg
@@ -113,13 +190,11 @@ export default function MisHijos({
             }
           >
             <option value="">Todos los grados</option>
-            {[...new Set(estudiantesVinculadosMock.map(({ grado }) => grado))].map(
-              (grado) => (
-                <option key={grado} value={grado}>
-                  {grado}
-                </option>
-              ),
-            )}
+            {grados.map((grado) => (
+              <option key={grado} value={grado}>
+                {grado}
+              </option>
+            ))}
           </select>
         </label>
 
@@ -132,13 +207,11 @@ export default function MisHijos({
             }
           >
             <option value="">Todos los grupos</option>
-            {[...new Set(estudiantesVinculadosMock.map(({ grupo }) => grupo))].map(
-              (grupo) => (
-                <option key={grupo} value={grupo}>
-                  Grupo {grupo}
-                </option>
-              ),
-            )}
+            {grupos.map((grupo) => (
+              <option key={grupo} value={grupo}>
+                Grupo {grupo}
+              </option>
+            ))}
           </select>
         </label>
 
@@ -151,13 +224,11 @@ export default function MisHijos({
             }
           >
             <option value="">Todos los estados</option>
-            {[...new Set(estudiantesVinculadosMock.map(({ estado }) => estado))].map(
-              (estado) => (
-                <option key={estado} value={estado}>
-                  {estado}
-                </option>
-              ),
-            )}
+            {estados.map((estado) => (
+              <option key={estado} value={estado}>
+                {estado}
+              </option>
+            ))}
           </select>
         </label>
 
@@ -176,31 +247,59 @@ export default function MisHijos({
         <div className="mh-results-heading">
           <div>
             <h2 id="mh-results-title">Estudiantes vinculados</h2>
-            <p>
-              {estudiantes.length}{' '}
-              {estudiantes.length === 1 ? 'estudiante encontrado' : 'estudiantes encontrados'}
-            </p>
+            {!cargando && !errorCarga && (
+              <p>
+                {estudiantesFiltrados.length}{' '}
+                {estudiantesFiltrados.length === 1
+                  ? 'estudiante encontrado'
+                  : 'estudiantes encontrados'}
+              </p>
+            )}
           </div>
-          <span className="mh-total">
-            {estudiantes.length} {estudiantes.length === 1 ? 'hijo' : 'hijos'}
-          </span>
+          {!cargando && !errorCarga && (
+            <span className="mh-total">
+              {estudiantes.length} {estudiantes.length === 1 ? 'hijo' : 'hijos'}
+            </span>
+          )}
         </div>
 
-        {estudiantes.length > 0 ? (
+        {cargando ? (
+          <p className="mh-feedback" role="status">
+            Cargando estudiantes vinculados…
+          </p>
+        ) : errorCarga ? (
+          <div className="mh-empty" role="alert">
+            <p>{errorCarga}</p>
+            <button type="button" onClick={reintentarCarga}>
+              Reintentar
+            </button>
+          </div>
+        ) : estudiantesFiltrados.length > 0 ? (
           <div className="mh-card-grid">
-            {estudiantes.map((estudiante) => (
+            {estudiantesFiltrados.map((estudiante) => (
               <article className="mh-card" key={estudiante.id}>
                 <div className="mh-card-heading">
                   <div className="mh-student">
                     <div className="mh-student-avatar" aria-hidden="true">
-                      {estudiante.iniciales}
+                      {estudiante.nombre
+                        .split(/\s+/)
+                        .slice(0, 3)
+                        .map((parte) => parte[0])
+                        .join('')
+                        .toLocaleUpperCase()}
                     </div>
                     <div className="mh-student-name">
                       <h3>{estudiante.nombre}</h3>
                       <span>CURP: {estudiante.curp}</span>
                     </div>
                   </div>
-                  <span className="mh-status">
+                  <span
+                    className={
+                      estudiante.estado === 'Activo'
+                        ? 'mh-status'
+                        : 'mh-status mh-status--muted'
+                    }
+                  >
                     <span aria-hidden="true" />
                     {estudiante.estado}
                   </span>
@@ -209,15 +308,15 @@ export default function MisHijos({
                 <div className="mh-student-data">
                   <div>
                     <span>Grado</span>
-                    <strong>{estudiante.grado}</strong>
+                    <strong>{estudiante.grado ?? 'Sin inscripción'}</strong>
                   </div>
                   <div>
                     <span>Grupo</span>
-                    <strong>{estudiante.grupo}</strong>
+                    <strong>{estudiante.grupo ?? '—'}</strong>
                   </div>
                   <div>
                     <span>Ciclo escolar</span>
-                    <strong>{estudiante.ciclo}</strong>
+                    <strong>{estudiante.ciclo ?? '—'}</strong>
                   </div>
                 </div>
 
@@ -238,13 +337,19 @@ export default function MisHijos({
                     </svg>
                   </div>
                   <div>
-                    <span>Docente titular</span>
-                    <strong>{estudiante.docente}</strong>
+                    <span>Docentes asignados</span>
+                    <strong>
+                      {estudiante.docentesAsignados.length > 0
+                        ? estudiante.docentesAsignados.join(', ')
+                        : 'Sin asignaciones activas'}
+                    </strong>
                   </div>
                 </div>
 
                 <footer className="mh-card-footer">
-                  <span>Actualizado {estudiante.ultimaActualizacion}</span>
+                  <span>
+                    Actualizado {mostrarActualizacion(estudiante.ultimaActualizacion)}
+                  </span>
                   <button
                     className="mh-details-button"
                     type="button"
@@ -269,6 +374,10 @@ export default function MisHijos({
                 </footer>
               </article>
             ))}
+          </div>
+        ) : estudiantes.length === 0 ? (
+          <div className="mh-empty">
+            <p>No tienes estudiantes vinculados a esta cuenta. Contacta a la administración de tu institución.</p>
           </div>
         ) : (
           <div className="mh-empty">

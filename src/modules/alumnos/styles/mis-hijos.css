@@ -22,7 +22,7 @@
 .mh-results-heading p {
   margin: 0;
   color: #64748b;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .mh-link-button,
@@ -38,7 +38,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -90,7 +90,7 @@
   background: transparent;
   color: #334155;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .mh-search input::placeholder {
@@ -118,7 +118,7 @@
   border-radius: 6px;
   background: #eff6ff;
   color: #1e40af;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .mh-results {
@@ -141,7 +141,7 @@
 }
 
 .mh-results-heading p {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .mh-total {
@@ -149,7 +149,7 @@
   border-radius: 20px;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -191,7 +191,7 @@
   border-radius: 50%;
   background: #eff6ff;
   color: #2563eb;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -212,7 +212,7 @@
   display: block;
   overflow: hidden;
   color: #64748b;
-  font-size: 10px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -226,7 +226,7 @@
   border-radius: 20px;
   background: #ecfdf5;
   color: #15803d;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -235,6 +235,26 @@
   height: 6px;
   border-radius: 50%;
   background: #22c55e;
+}
+
+.mh-status--muted {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.mh-status--muted span {
+  background: #94a3b8;
+}
+
+.mh-feedback {
+  margin: 0;
+  padding: 28px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
 }
 
 .mh-student-data {
@@ -258,14 +278,14 @@
 .mh-student-data span,
 .mh-teacher span {
   color: #64748b;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .mh-student-data strong,
 .mh-teacher strong {
   overflow: hidden;
   color: #334155;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -300,7 +320,7 @@
 
 .mh-card-footer > span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .mh-details-button {
@@ -325,7 +345,7 @@
 .mh-empty p {
   margin: 0 0 14px;
   color: #64748b;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .mh-empty button {

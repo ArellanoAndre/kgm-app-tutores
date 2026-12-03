@@ -1,75 +1,30 @@
-# React + TypeScript + Vite
+# KGM Portal de Tutores
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend independiente de React, Vite y TypeScript para que las cuentas de tutor consulten estudiantes vinculados.
 
-Currently, two official plugins are available:
+## Desarrollo local
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Asegúrate de tener el API y PostgreSQL disponibles en `http://localhost:3000`.
+2. Copia `.env.example` a `.env` y revisa `VITE_API_URL`.
+3. Instala dependencias y levanta Vite:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+El portal queda en `http://localhost:5174`, también cuando se ejecuta directamente, para coexistir con `kgm-app` en `5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+El login usa `POST /auth/login`; las sesiones se restauran con `POST /auth/refresh` y se cierran con `POST /auth/logout`. El access token solo vive en memoria y el refresh token se transporta en una cookie HttpOnly. La lista y el detalle se consultan desde `GET /tutores/me/alumnos` y `GET /tutores/me/alumnos/:alumnoId`; el API valida que cada estudiante esté vinculado al tutor autenticado.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Vercel
 
-```
+Despliega este repositorio como un proyecto Vercel independiente, con `npm run build` y directorio de salida `dist`. Configura `VITE_API_URL` en cada ambiente de Vercel con el origen HTTPS del API. Esa variable es pública y nunca debe contener secretos.
+
+Asigna un dominio propio bajo el mismo dominio registrado que el API y el portal administrativo, por ejemplo `familias.<dominio>`, `api.<dominio>` y `admin.<dominio>`. El dominio real y el origen del API deben agregarse de forma exacta a `CORS_ORIGINS` en el API. Al configurar los previews de Vercel, autoriza solo los orígenes de preview que realmente se usarán; evita comodines amplios.
+
+El archivo `vercel.json` envía rutas de la SPA a `index.html`, para que abrir o recargar una ruta del cliente no provoque un 404 del hosting.
+
+## Docker local
+
+El servicio `app-tutores` se define en `docker-compose.yml` del repositorio `kgm-api` y monta este repositorio como volumen de desarrollo. Comparte el API y la base de datos existentes; no necesita una instancia adicional de NestJS ni PostgreSQL.
