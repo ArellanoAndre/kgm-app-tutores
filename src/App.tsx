@@ -12,7 +12,9 @@ import {
   type SesionUsuario,
 } from './modules/auth/authServicio'
 
-type VistaPortal = 'alumnos' | 'calificaciones'
+import ConsultaConducta from './modules/conducta/pages/ConsultaConducta'
+
+type VistaPortal = 'alumnos' | 'calificaciones' | 'conducta'
 
 function App() {
   const [sesion, setSesion] = useState<SesionUsuario | null>(null)
@@ -135,11 +137,17 @@ function App() {
       mensaje={mensajeSesion}
       onCerrarSesion={cerrarSesion}
       onIrACalificaciones={irACalificaciones}
+      onIrAConducta={() => setVista('conducta')}
       onIrAMisHijos={volverAMisHijos}
       usuario={sesion}
       vistaActiva={vista}
     >
-      {vista === 'calificaciones' ? (
+      {vista === 'conducta' ? (
+        <ConsultaConducta
+          alumnoInicialId={estudianteSeleccionado?.id ?? null}
+          onSesionExpirada={invalidarSesion}
+        />
+      ) : vista === 'calificaciones' ? (
         <ConsultaCalificaciones
           alumnoInicialId={estudianteSeleccionado?.id ?? null}
           onSesionExpirada={invalidarSesion}
