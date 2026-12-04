@@ -28,5 +28,3 @@ El archivo `vercel.json` envía rutas de la SPA a `index.html`, para que abrir o
 ## Docker local
 
 El servicio `app-tutores` se define en `docker-compose.yml` del repositorio `kgm-api` y monta este repositorio como volumen de desarrollo. Comparte el API y la base de datos existentes; no necesita una instancia adicional de NestJS ni PostgreSQL.
-
-.
