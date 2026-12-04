@@ -16,7 +16,6 @@ interface InformacionAlumnoProps {
   alumnoId: number
   onVolver: () => void
   onSesionExpirada: () => void
-  onVerKardex: () => void
 }
 
 function TarjetaDatos({
@@ -112,7 +111,6 @@ export default function InformacionAlumno({
   alumnoId,
   onVolver,
   onSesionExpirada,
-  onVerKardex,
 }: InformacionAlumnoProps) {
   const [alumno, setAlumno] = useState<DetalleEstudianteVinculado | null>(null)
   const [cargando, setCargando] = useState(true)
@@ -250,7 +248,9 @@ export default function InformacionAlumno({
           <button className="ia-button secondary" disabled type="button">
             Descargar información
           </button>
-          <button className="ia-button primary" type="button" onClick={onVerKardex}>Ver kardex académico</button>
+          <button className="ia-button primary" disabled type="button">
+            Solicitar corrección
+          </button>
         </div>
       </footer>
     </div>

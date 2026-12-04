@@ -11,7 +11,7 @@ interface PortalLayoutProps {
   onIrAConducta: () => void
   onIrAMisHijos: () => void
   usuario: SesionUsuario
-  vistaActiva: 'alumnos' | 'calificaciones' | 'conducta' | 'kardex'
+  vistaActiva: 'alumnos' | 'calificaciones' | 'conducta'
 }
 
 export default function PortalLayout({
