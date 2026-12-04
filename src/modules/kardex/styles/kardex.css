@@ -1,0 +1,9 @@
+.kardex { display: flex; flex-direction: column; gap: 20px; }
+.kardex > header, .kardex-ciclo header { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.kardex-ciclo { padding: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow-x: auto; }
+.kardex-ciclo table { width: 100%; border-collapse: collapse; }
+.kardex-ciclo th, .kardex-ciclo td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.kardex-ciclo caption { padding: 8px; text-align: left; font-weight: 600; }
+.kardex-bajo { color: #b91c1c; background: #fee2e2; font-weight: 700; }
+.kardex-feedback { padding: 30px; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

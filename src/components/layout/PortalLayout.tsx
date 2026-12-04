@@ -1,23 +1,46 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import type { SesionUsuario } from '../../modules/auth/authServicio'
+import DialogoPerfil from './DialogoPerfil'
 import './PortalLayout.css'
 
 interface PortalLayoutProps {
   children: ReactNode
-  moduloActivo: string
+  mensaje?: string
+  onCerrarSesion: () => Promise<void>
+  onIrACalificaciones: () => void
+  onIrAConducta: () => void
+  onIrAMisHijos: () => void
+  usuario: SesionUsuario
+  vistaActiva: 'alumnos' | 'calificaciones' | 'conducta' | 'kardex'
 }
 
 export default function PortalLayout({
   children,
-  moduloActivo,
+  mensaje,
+  onCerrarSesion,
+  onIrACalificaciones,
+  onIrAConducta,
+  onIrAMisHijos,
+  usuario,
+  vistaActiva,
 }: PortalLayoutProps) {
+  const [perfilAbierto, setPerfilAbierto] = useState(false)
+  const iniciales = usuario.nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte[0])
+    .join('')
+    .toLocaleUpperCase()
+
   return (
     <div className="portal-layout">
       <aside className="portal-sidebar">
         <div className="portal-brand">
           <div className="portal-logo">
             <svg
-              width="19"
-              height="19"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -26,8 +49,11 @@ export default function PortalLayout({
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="M12 7v14" />
-              <path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z" />
+              <path
+                d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5v-16Z"
+                strokeWidth="1.8"
+              />
+              <path d="M5 6v15M9 7h7M9 11h7" strokeWidth="1.8" />
             </svg>
           </div>
           <strong>KGM</strong>
@@ -37,15 +63,12 @@ export default function PortalLayout({
           PORTAL DE PADRES
         </div>
 
-        <nav className="portal-menu" aria-label="Modulos del portal">
+        <nav className="portal-menu" aria-label="Módulos del portal">
           <button
             type="button"
-            aria-current={moduloActivo === 'informacion' ? 'page' : undefined}
-            className={
-              moduloActivo === 'informacion'
-                ? 'portal-menu-item activo'
-                : 'portal-menu-item'
-            }
+            aria-current={vistaActiva === 'alumnos' ? 'page' : undefined}
+            className={`portal-menu-item${vistaActiva === 'alumnos' ? ' activo' : ''}`}
+            onClick={onIrAMisHijos}
           >
             <svg
               width="18"
@@ -58,10 +81,56 @@ export default function PortalLayout({
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M7 3v4M17 3v4M3 10h18" />
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
-            Información
+            Mis hijos
+          </button>
+
+          <button
+            type="button"
+            aria-current={vistaActiva === 'calificaciones' ? 'page' : undefined}
+            className={`portal-menu-item${vistaActiva === 'calificaciones' ? ' activo' : ''}`}
+            onClick={onIrACalificaciones}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19V5M4 19h16" />
+              <path d="M8 16v-4M12 16V8M16 16V5" />
+            </svg>
+            Calificaciones
+          </button>
+          <button
+            type="button"
+            aria-current={vistaActiva === 'conducta' ? 'page' : undefined}
+            className={`portal-menu-item${vistaActiva === 'conducta' ? ' activo' : ''}`}
+            onClick={onIrAConducta}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M9 8h6M9 12h6M9 16h4" />
+            </svg>
+            Conducta
           </button>
         </nav>
       </aside>
@@ -114,13 +183,35 @@ export default function PortalLayout({
               </svg>
             </button>
 
-            <div className="portal-avatar" title="Juan García">
-              JG
-            </div>
+            <button
+              aria-label={`Perfil de ${usuario.nombre}`}
+              className="portal-avatar"
+              onClick={() => setPerfilAbierto(true)}
+              title={usuario.nombre}
+              type="button"
+            >
+              {usuario.foto ? (
+                <img alt="" src={usuario.foto} />
+              ) : (
+                iniciales
+              )}
+            </button>
           </div>
+          {perfilAbierto && (
+            <DialogoPerfil
+              alCerrar={() => setPerfilAbierto(false)}
+              alCerrarSesion={onCerrarSesion}
+              usuario={usuario}
+            />
+          )}
         </header>
 
         <main className="portal-content">
+          {mensaje && (
+            <p className="portal-message" role="alert">
+              {mensaje}
+            </p>
+          )}
           {children}
         </main>
       </div>
